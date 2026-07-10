@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    container_name: practica-app-php
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: practica_db
+      DB_USER: practica_user
+      DB_PASSWORD: practica_pass
+    volumes:
+      - ./src:/var/www/html:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: practica-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: practica_db
+      MYSQL_USER: practica_user
+      MYSQL_PASSWORD: practica_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
